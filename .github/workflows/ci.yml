@@ -17,5 +17,12 @@ jobs:
       - name: Unit tests
         working-directory: stream-processor
         run: mvn -B test
-      - name: Validate compose file
-        run: docker compose config -q
+      - name: Validate compose files
+        run: |
+          docker compose config -q
+          docker compose -f e2e/docker-compose.yml config -q
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: End-to-end tool tests (bridge and lander mapping)
+        run: python -m unittest discover -s e2e/tools/tests -v

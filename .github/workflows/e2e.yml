@@ -1,0 +1,35 @@
+# Runs the whole platform (this repo, dotnet-outbox-orders and dbt-snowflake-order-analytics) and checks that
+# orders placed through the .NET API reach the legacy database, the serving table and the dbt marts.
+name: e2e
+on:
+  push:
+    branches: [main]
+    paths: ["e2e/**", "sqlserver/**", "connect/**", "postgres/**", "stream-processor/**"]
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the demo
+        run: timeout 20m ./scripts/demo.sh
+      - name: Check every stop
+        run: |
+          set -euo pipefail
+          paid=$(curl -sf localhost:8080/orders | jq '[.[] | select(.status == "Paid")] | length')
+          legacy=$(docker compose exec -T sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Local_Dev_Only_1 -d shop -h -1 -W \
+            -Q "SET NOCOUNT ON; SELECT COUNT(*) FROM dbo.order_refs WHERE order_id IS NOT NULL" | tr -d '[:space:]')
+          served=$(docker compose exec -T postgres psql -U app -d serving -tAc "select count(*) from enriched_orders")
+          echo "paid in API: $paid, bridged to legacy: $legacy, in serving table: $served"
+          test "$paid" -eq 6 && test "$legacy" -eq 5 && test "$served" -eq 7
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail 200
+      - name: Stop
+        if: always()
+        run: docker compose down -v

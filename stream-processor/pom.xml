@@ -13,7 +13,7 @@
 
   <groupId>io.github.amarmanthena</groupId>
   <artifactId>stream-processor</artifactId>
-  <version>0.1.0</version>
+  <version>1.0.0</version>
   <name>cdc-order-pipeline stream processor</name>
   <description>Kafka Streams app that enriches CDC order events and maintains per-customer totals</description>
 

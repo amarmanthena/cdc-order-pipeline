@@ -1,0 +1,8 @@
+order_analytics:
+  target: e2e
+  outputs:
+    e2e:
+      type: duckdb
+      path: /warehouse/order_analytics.duckdb   # shared with the warehouse lander
+      schema: analytics                          # sources read analytics_raw, which the lander fills
+      threads: 4

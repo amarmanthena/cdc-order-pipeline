@@ -1,5 +1,10 @@
 # cdc-order-pipeline
 
+[![ci](https://github.com/amarmanthena/cdc-order-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/amarmanthena/cdc-order-pipeline/actions/workflows/ci.yml)
+[![e2e](https://github.com/amarmanthena/cdc-order-pipeline/actions/workflows/e2e.yml/badge.svg)](https://github.com/amarmanthena/cdc-order-pipeline/actions/workflows/e2e.yml)
+[![release](https://img.shields.io/github/v/release/amarmanthena/cdc-order-pipeline)](https://github.com/amarmanthena/cdc-order-pipeline/releases)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Stream every change in an OLTP SQL Server database into Kafka, enrich it in flight, and keep a serving
 database current without touching the application that owns the source tables.
 
@@ -12,6 +17,12 @@ flowchart LR
     C --> E[Serving sink<br/>idempotent upserts]
     E --> F[(Postgres)]
 ```
+
+> **See it as part of a whole system:** [`e2e/`](e2e/) runs this pipeline together with
+> [dotnet-outbox-orders](https://github.com/amarmanthena/dotnet-outbox-orders) and
+> [dbt-snowflake-order-analytics](https://github.com/amarmanthena/dbt-snowflake-order-analytics) in one
+> `docker compose`: orders placed through .NET services flow into the legacy SQL Server, out through CDC, and into
+> tested dbt marts.
 
 ## Why this exists
 
@@ -67,6 +78,7 @@ postgres/init.sql           serving tables
 stream-processor/           Spring Boot + Kafka Streams app and tests
 docs/adr/                   architecture decision records
 scripts/                    connector registration and load simulation
+e2e/                        end-to-end platform with the .NET services and dbt
 ```
 
 ## Decisions
