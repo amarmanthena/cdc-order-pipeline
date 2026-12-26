@@ -1,0 +1,23 @@
+{
+  "name": "shop-sqlserver-source",
+  "config": {
+    "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+    "tasks.max": "1",
+    "database.hostname": "sqlserver",
+    "database.port": "1433",
+    "database.user": "sa",
+    "database.password": "${MSSQL_SA_PASSWORD}",
+    "database.names": "shop",
+    "database.encrypt": "false",
+    "topic.prefix": "shop",
+    "table.include.list": "dbo.customers,dbo.orders",
+    "schema.history.internal.kafka.bootstrap.servers": "kafka:29092",
+    "schema.history.internal.kafka.topic": "_schema-history.shop",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "connect",
+    "transforms": "unwrap",
+    "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+    "transforms.unwrap.drop.tombstones": "false",
+    "transforms.unwrap.delete.handling.mode": "none"
+  }
+}
